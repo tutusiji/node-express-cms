@@ -93,8 +93,16 @@ const routes = [
 ];
 
 export default function () {
-  return createRouter({
+  const router = createRouter({
     history: routerHistory,
-    routes
+    routes,
+    // 页面跳转后回到顶部，避免停留在上一页的滚动位置
+    scrollBehavior: () => ({ top: 0 })
   });
+  if (import.meta.env.SSR === false) {
+    router.afterEach(() => {
+      window.scrollTo(0, 0);
+    });
+  }
+  return router;
 }
