@@ -54,6 +54,7 @@ export const useArticleDetailStore = defineStore('articleDetail', {
         const articleData = (await getArticleDetail(id)) as unknown as ArticleApiResponse;
         this.detail = {
           ...articleData,
+          body: (articleData.body || '').replace(/<img(?![^>]*loading=)/gi, '<img loading="lazy" decoding="async"'),
           tags: articleData.tags?.map((tagItem) => {
             const foundTag = tagStore.list.find(
               (tag) => tag._id === (tagItem as unknown as string)

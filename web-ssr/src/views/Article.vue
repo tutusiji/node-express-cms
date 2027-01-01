@@ -75,8 +75,6 @@
 import Prism from 'prismjs'; // 代码高亮插件的core
 import dayjs from 'dayjs';
 import 'prismjs/themes/prism-tomorrow.min.css'; // 高亮主题
-import Gitalk from 'gitalk';
-import 'gitalk/dist/gitalk.css';
 import { useArticleDetailStore } from '../store/articleDetailStore';
 const articleDetailStore = useArticleDetailStore();
 import { useMenuStore } from '../store/menuStore';
@@ -98,7 +96,8 @@ onServerPrefetch(async () => {
   setTitle(articleDetailStore.detail.title, articleDetailStore.detail.summary);
 });
 
-function createGitalk(pageId: string) {
+async function createGitalk(pageId: string) {
+  const [{ default: Gitalk }] = await Promise.all([import('gitalk'), import('gitalk/dist/gitalk.css')]);
   const gitalkContainer = document.getElementById('gitalk-container');
   if (gitalkContainer) {
     // 清除 Gitalk 容器的内容

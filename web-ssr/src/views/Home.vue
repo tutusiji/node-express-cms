@@ -28,11 +28,19 @@
                   v-if="item.coverImage"
                   :href="`/${item.categories[0].pageName}/article/${item._id}`"
                   class="coverImage w-[160px] h-[120px]"
-                  :style="`background-image: url(${item.coverImage});`"
                   @click.prevent="
                     router.push(`/${item.categories[0].pageName}/article/${item._id}`)
                   "
                 >
+                  <img
+                    :src="item.coverImage"
+                    alt=""
+                    width="160"
+                    height="120"
+                    loading="lazy"
+                    decoding="async"
+                    style="width: 100%; height: 100%; object-fit: cover; display: block"
+                  />
                 </a>
                 <p class="texts">
                   {{ item.summary

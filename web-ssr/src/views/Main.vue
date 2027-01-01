@@ -207,6 +207,7 @@ const goTop = () => {
 @font-face {
   font-family: 'CustomFont';
   src: url('/uploads/fonts/CustomFont-subset.ttf') format('truetype');
+  font-display: swap;
   font-style: normal;
   font-weight: normal;
 }

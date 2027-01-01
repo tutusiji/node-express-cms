@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [
     vuePlugin(),
     prismjsPlugin({
-      languages: 'all',
+      languages: ['markup','css','clike','javascript','typescript','jsx','tsx','json','bash','python','java','go','sql','yaml','markdown','docker','nginx','regex','diff'],
       plugins: ['line-numbers', 'copy-to-clipboard'], // 官网有其他功能,这里开启行数和复制按钮功能
       theme: 'okaidia',
       css: true

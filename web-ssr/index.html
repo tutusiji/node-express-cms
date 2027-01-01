@@ -17,6 +17,7 @@
       content="maximum-scale=1.0,minimum-scale=1.0,user-scalable=0,width=device-width,initial-scale=1.0"
     />
     <title><!--app-title--></title>
+    <link rel="preload" href="/uploads/fonts/CustomFont-subset.ttf" as="font" type="font/ttf" crossorigin />
     <!--preload-links-->
   </head>
   <body>
@@ -25,15 +26,6 @@
     <script type="module" src="/src/entry-client.ts"></script>
     <script>
       window.__INITIAL_STATE__ = '<pinia-store>';
-    </script>
-    <script>
-      var _hmt = _hmt || [];
-      (function () {
-        var hm = document.createElement('script');
-        hm.src = 'https://hm.baidu.com/hm.js?c7d9c7053e4911ea63420827aabca619';
-        var s = document.getElementsByTagName('script')[0];
-        s.parentNode.insertBefore(hm, s);
-      })();
     </script>
   </body>
 </html>
