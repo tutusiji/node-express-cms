@@ -29,12 +29,12 @@ export default defineConfig({
       presets: [presetMini()]
     }),
     Components({
-      resolvers: [ElementPlusResolver({ ssr: true })],
+      resolvers: [ElementPlusResolver()],
       directoryAsNamespace: true
     }),
     AutoImport({
       imports: ['vue', 'vue-router', 'pinia'],
-      resolvers: [ElementPlusResolver({ ssr: true })]
+      resolvers: [ElementPlusResolver()]
     })
   ],
   // server: {
