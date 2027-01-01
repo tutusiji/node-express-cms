@@ -1,0 +1,85 @@
+---
+name: build-deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blog-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            web-ssr/package-lock.json
+            admin/package-lock.json
+            server/package-lock.json
+      - name: Build web-ssr
+        working-directory: web-ssr
+        run: |
+          npm ci --ignore-scripts || npm install --ignore-scripts
+          npm run build
+      - name: Build admin
+        working-directory: admin
+        run: |
+          npm ci --ignore-scripts || npm install --ignore-scripts
+          npm run build
+      - name: Pack deploy bundle
+        run: |
+          tar --exclude=node_modules --exclude=logs --exclude=server/uploads --exclude=.git -czf blog-bundle.tgz server web-ssr admin/src web/src pm2-ecosystem.config.js
+          ls -lh blog-bundle.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blog-bundle
+          path: blog-bundle.tgz
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      BLOG_SSH_KEY: ${{ secrets.BLOG_SSH_KEY }}
+      BLOG_HOST: ${{ secrets.BLOG_HOST }}
+      BLOG_USER: ${{ secrets.BLOG_USER }}
+    steps:
+      - uses: actions/download-artifact@v4
+        if: ${{ env.BLOG_SSH_KEY != '' }}
+        with:
+          name: blog-bundle
+      - name: Deploy to Aliyun PM2
+        if: ${{ env.BLOG_SSH_KEY != '' }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$BLOG_SSH_KEY" > ~/.ssh/blog_key
+          chmod 600 ~/.ssh/blog_key
+          scp -i ~/.ssh/blog_key -o StrictHostKeyChecking=accept-new blog-bundle.tgz "$BLOG_USER@$BLOG_HOST:/tmp/blog-bundle.tgz"
+          ssh -i ~/.ssh/blog_key -o StrictHostKeyChecking=accept-new "$BLOG_USER@$BLOG_HOST" '
+            set -e
+            cd /var/www/node-express-blog
+            cp -a web-ssr/dist /tmp/blog-dist-backup 2>/dev/null || true
+            tar -xzf /tmp/blog-bundle.tgz -C /var/www/node-express-blog
+            cd server && npm ci --omit=dev --ignore-scripts || npm install --omit=dev --ignore-scripts
+            cd /var/www/node-express-blog
+            source ~/.blog-env
+            pm2 restart pm2-ecosystem.config.js --update-env || pm2 restart server ssr-app --update-env
+            sleep 5
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://tuziki.com/)
+            echo "health: $code"
+            if [ "$code" != "200" ]; then
+              rm -rf web-ssr/dist && mv /tmp/blog-dist-backup web-ssr/dist || true
+              source ~/.blog-env; pm2 restart server ssr-app --update-env || true
+              exit 1
+            fi
+          '
