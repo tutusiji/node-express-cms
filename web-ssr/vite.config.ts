@@ -40,6 +40,9 @@ export default defineConfig({
   // server: {
   //   port: 80
   // },
+  ssr: {
+    noExternal: ["element-plus", "@element-plus/icons-vue"]
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src')
