@@ -372,24 +372,49 @@ module.exports = (app) => {
     accessKey: minioEnv.MINIO_ROOT_USER,
     secretKey: minioEnv.MINIO_ROOT_PASSWORD,
   });
-  const upload = multer({ storage: multer.memoryStorage() });
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 20 * 1024 * 1024 },
+  });
 
+  // 图片上传自动压缩：转 WebP、限宽 1600、质量 80，原图不保留
   app.post(
     "/admin/api/upload",
     authMiddleware(),
     upload.single("file"),
     async (req, res) => {
       const file = req.file;
-      const ext = (file.originalname.match(/\.[^.]+$/) || [""])[0];
+      if (!file) return res.status(400).send({ message: "no file" });
+      let buffer = file.buffer;
+      let ext = (file.originalname.match(/\.[^.]+$/) || [""])[0].toLowerCase();
+      let contentType = file.mimetype;
+      const compressible = ["image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff"];
+      if (compressible.includes(file.mimetype)) {
+        try {
+          const sharp = require("sharp");
+          buffer = await sharp(file.buffer)
+            .rotate()
+            .resize({ width: 1600, withoutEnlargement: true })
+            .webp({ quality: 80 })
+            .toBuffer();
+          ext = ".webp";
+          contentType = "image/webp";
+        } catch (e) {
+          console.error("upload compress failed, keep original:", e.message);
+          buffer = file.buffer;
+        }
+      }
       const name =
         Date.now().toString(36) +
         Math.random().toString(36).slice(2, 10) +
         ext;
-      await minioClient.putObject("blog", name, file.buffer, file.size, {
-        "Content-Type": file.mimetype,
+      await minioClient.putObject("blog", name, buffer, buffer.length, {
+        "Content-Type": contentType,
       });
       file.url = `https://tuziki.com/files/${name}`;
       file.filename = name;
+      file.size = buffer.length;
+      file.mimetype = contentType;
       delete file.buffer;
       res.send(file);
     }
