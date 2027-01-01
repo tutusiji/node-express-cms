@@ -7,6 +7,8 @@ module.exports = (app) => {
   const { exec } = require("child_process");
   // const OpenAI = require("openai");
   const AdminUser = require("../../models/AdminUser");
+  const fontAuto = require("../../plugins/fontAuto");
+  fontAuto.startWatcher();
 
   const path = require("path");
   const router = express.Router({
@@ -22,6 +24,7 @@ module.exports = (app) => {
   router.post("/", async (req, res) => {
     console.log(req.body);
     const model = await req.Model.create(req.body);
+    if (req.Model.modelName === "Article") fontAuto.schedule("article-create");
     res.send(model);
   });
 
@@ -30,12 +33,14 @@ module.exports = (app) => {
     // console.log('req', req.body);
     // findByIdAndUpdate; 查找相关id
     const model = await req.Model.findByIdAndUpdate(req.params.id, req.body);
+    if (req.Model.modelName === "Article") fontAuto.schedule("article-update");
     res.send(model);
   });
 
   // 删除分类
   router.delete("/:id", async (req, res) => {
     await req.Model.findByIdAndDelete(req.params.id, req.body);
+    if (req.Model.modelName === "Article") fontAuto.schedule("article-delete");
     res.send({
       success: true,
     });
@@ -287,56 +292,16 @@ module.exports = (app) => {
   // console.log(destPath);
   // console.log(process.env.NODE_ENV);
   router.post("/webFonts", async (req, res) => {
-    const words = req.body.words;
-    // console.log(words);
+    // 字体包生成（手动）：与自动触发共用串行队列/子进程/内存保护，
+    // 不再执行 SSR 全量 build 与 PM2 重启，避免 2G 机器打包宕机。
     try {
-      const fontmin = new Fontmin()
-        .src(localTTFPath)
-        .dest(destPath)
-        // .use(Fontmin.ttf2svg()) // 转换为 WOFF 格式
-        .use(
-          Fontmin.glyph({
-            text: words,
-            hinting: true, // keep ttf hint info (fpgm, prep, cvt). default = true
-          })
-        );
-      fontmin.run(async function (err, files) {
-        if (err) {
-          console.error(err);
-          return res
-            .status(500)
-            .send({ message: "Error 字体包生成错误", error: err });
-        }
-        // 当为服务端环境时，才去重新编译部署
-        if (process.env.NODE_ENV === "production") {
-          try {
-            // 执行 SSR 编译
-            await execShellCommand(
-              "npm run build",
-              "/var/www/node-express-blog/web-ssr"
-            );
-            // 重启 PM2 服务
-            await execShellCommand(
-              "pm2 restart sys.config.cjs",
-              "/var/www/node-express-blog/web-ssr"
-            );
-
-            res.send({ message: "Fonts processed and ssr server restarted." });
-          } catch (error) {
-            res
-              .status(500)
-              .send({ message: "Error in server operations", error });
-          }
-        } else {
-          res.send({ message: "Fonts processed: No production env." });
-        }
-
-        // console.log(files[0]);
-        // => { contents: <Buffer 00 01 00 ...> }
-      });
+      const result = await fontAuto.generateNow("manual");
+      if (result && result.ok === false) {
+        return res.status(500).send({ message: "Error 字体包生成错误", error: result.error });
+      }
+      res.send({ message: "Fonts processed.", result });
     } catch (error) {
-      // 错误处理
-      res.status(500).send({ message: "Error 字体包生成", error });
+      res.status(500).send({ message: "Error 字体包生成", error: String(error) });
     }
   });
 
@@ -393,27 +358,21 @@ module.exports = (app) => {
     }
   );
 
-  const MAO = require("multer-aliyun-oss");
-  const {
-    region,
-    accessKeyId,
-    accessKeySecret,
-    bucket,
-    secure,
-  } = require("./ossLocal.js");
-  const upload = multer({
-    storage: MAO({
-      config: {
-        region,
-        accessKeyId,
-        accessKeySecret,
-        bucket,
-        secure,
-      },
-      // to set path prefix for files, could be string or function
-      destination: "",
-    }),
+  const Minio = require("minio");
+  const fs = require("fs");
+  const minioEnv = {};
+  fs.readFileSync("/etc/minio.env", "utf8").split("\n").forEach((l) => {
+    const i = l.indexOf("=");
+    if (i > 0) minioEnv[l.slice(0, i)] = l.slice(i + 1);
   });
+  const minioClient = new Minio.Client({
+    endPoint: "127.0.0.1",
+    port: 9000,
+    useSSL: false,
+    accessKey: minioEnv.MINIO_ROOT_USER,
+    secretKey: minioEnv.MINIO_ROOT_PASSWORD,
+  });
+  const upload = multer({ storage: multer.memoryStorage() });
 
   app.post(
     "/admin/api/upload",
@@ -421,7 +380,17 @@ module.exports = (app) => {
     upload.single("file"),
     async (req, res) => {
       const file = req.file;
-      // file.url = `http://tuziki.com/uploads/${file.filename}`;
+      const ext = (file.originalname.match(/\.[^.]+$/) || [""])[0];
+      const name =
+        Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 10) +
+        ext;
+      await minioClient.putObject("blog", name, file.buffer, file.size, {
+        "Content-Type": file.mimetype,
+      });
+      file.url = `https://tuziki.com/files/${name}`;
+      file.filename = name;
+      delete file.buffer;
       res.send(file);
     }
   );

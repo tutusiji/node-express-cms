@@ -91,7 +91,7 @@
         >
           <img
             class="tuziki pointer-events-none block mb-[-26px]"
-            src="https://hkroom.oss-cn-shenzhen.aliyuncs.com/Snipaste_2024-01-24_05-28-56.png"
+            src="https://tuziki.com/files/Snipaste_2024-01-24_05-28-56.png"
             width="40px"
           />
           <div :class="['tips', tipsVal && 'show']">

@@ -196,7 +196,7 @@ header {
   background-attachment: scroll;
   position: relative;
   background-size: cover;
-  background-image: url("//hkroom.oss-cn-shenzhen.aliyuncs.com/bg.jpg");
+  background-image: url("https://tuziki.com/files/bg.jpg");
   background-repeat: no-repeat;
   &::before {
     content: "";

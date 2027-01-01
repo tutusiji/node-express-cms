@@ -23,7 +23,7 @@
 
 ## Web 用户端
 
-<img src='https://hkroom.oss-cn-shenzhen.aliyuncs.com/dd825e09374ee989c56c1f1a30c3583f.png'>
+<img src='https://tuziki.com/files/dd825e09374ee989c56c1f1a30c3583f.png'>
 
 ### Web 用户端
 
@@ -91,9 +91,9 @@ module.exports = {
 
 ## Admin 管理端
 
-<img src='https://hkroom.oss-cn-shenzhen.aliyuncs.com/20240114073704.png'>
-<img src='https://hkroom.oss-cn-shenzhen.aliyuncs.com/Snipaste_2024-01-21_07-35-38.png'>
-<img src='https://hkroom.oss-cn-shenzhen.aliyuncs.com/76ee2ebd29257e4370379212e3ed32f8.png'>
+<img src='https://tuziki.com/files/20240114073704.png'>
+<img src='https://tuziki.com/files/Snipaste_2024-01-21_07-35-38.png'>
+<img src='https://tuziki.com/files/76ee2ebd29257e4370379212e3ed32f8.png'>
 
 ### Admin 管理端
 
@@ -134,7 +134,7 @@ Server 服务端在 linux 上运行，需要配置 pm2 运行时的生产环境�
 
 > 本地的 `deploy.js` 可以集成到 package.json 中 `"deploy": "node ../staging/deploy.js"` 从来可以简化操作，直接运行 `npm run deploy`
 
-<img src='https://hkroom.oss-cn-shenzhen.aliyuncs.com/20240112025907.png'>
+<img src='https://tuziki.com/files/20240112025907.png'>
 
 SSR 更新策略：`npm run deploy -- ssr`,会自动提交本地 git 到服务端，并通知服务端进行备份、打包、重启 pm2 服务等操作.
 
@@ -154,7 +154,7 @@ git config --global https.proxy "socks://127.0.0.1:10808"
 
 到这里，Linux 服务器的三端都已经部署完成（用户端 web-ssr,服务端 server,自动化部署 staging）
 
-<img src='https://hkroom.oss-cn-shenzhen.aliyuncs.com/%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_20240124031318.png'>
+<img src='https://tuziki.com/files/%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_20240124031318.png'>
 
 #### 浏览器与 Node.js 的差异
 
@@ -492,7 +492,7 @@ pm2 delete all         # 杀死全部进程
 
 使用百度 Fontmin-v0.2.0 对特殊文本字符进行字体包的提取。
 
-<img src="https://hkroom.oss-cn-shenzhen.aliyuncs.com/_20240113053919.png">
+<img src="https://tuziki.com/files/_20240113053919.png">
 
 这里已经集成 Fontmin 插件到 server 端。功能体验：<a style="color:#019688" href="https://www.tuziki.com/project/article/65ab4edc84586ba45d558b24/createFonts"  target="_blank" >小工具——字体包子集在线抽取</a>
 

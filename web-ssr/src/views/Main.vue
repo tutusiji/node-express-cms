@@ -206,7 +206,7 @@ const goTop = () => {
 <style lang="scss">
 @font-face {
   font-family: 'CustomFont';
-  src: url('../assets/fonts/CustomFont.ttf') format('truetype');
+  src: url('/uploads/fonts/CustomFont-subset.ttf') format('truetype');
   font-style: normal;
   font-weight: normal;
 }
@@ -314,7 +314,7 @@ $screenW: 1200px;
   // background-color: #868e96;
   // background-attachment: scroll;
   // background-size: cover;
-  // // background-image: url('//hkroom.oss-cn-shenzhen.aliyuncs.com/bg.jpg');
+  // // background-image: url('https://tuziki.com/files/bg.jpg');
   // background-repeat: no-repeat;
   mask-image: linear-gradient(to bottom, rgb(0 0 0) 52%, rgba(0, 0, 0, 0) 100%);
 
@@ -512,8 +512,19 @@ footer {
   display: none;
 }
 @media screen and (max-width: 800px) {
+  .nav .content {
+    height: auto;
+    min-height: 50px;
+  }
   .nav .logo {
-    font-size: 1.4rem;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    flex: none;
+    line-height: 1.2;
+  }
+  .nav .menu li {
+    padding: 0.55rem 0.45rem;
+    font-size: 0.85rem;
   }
   .main {
     .homepage {
