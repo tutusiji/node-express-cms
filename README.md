@@ -97,7 +97,7 @@ module.exports = {
 
 ### Admin 管理端
 
-技术栈：`vue2 + elementui + webpack + sass`
+技术栈：`vue3 + element-plus + vite + wangEditor`
 
 主要实现功能：
 
